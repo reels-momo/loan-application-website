@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loan Application Portal</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f5f8;
+  color: #202b3c;
+}
+header {
+  background: #172b4d;
+  color: white;
+  padding: 25px 20px;
+  text-align: center;
+}
+header h1 { margin: 0 0 8px; }
+header p { margin: 0; color: #d9e3f2; }
+.container {
+  max-width: 480px;
+  margin: 35px auto;
+  padding: 28px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px #00000012;
+}
+h2 { margin-top: 0; }
+label {
+  display: block;
+  margin: 18px 0 7px;
+  font-weight: bold;
+}
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccd3dd;
+  border-radius: 7px;
+  font-size: 16px;
+}
+button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 14px;
+  background: #167447;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:disabled { opacity: .6; }
+.consent {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.consent input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.notice {
+  background: #eef4fa;
+  padding: 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#message {
+  margin-top: 18px;
+  text-align: center;
+  font-weight: bold;
+}
+footer {
+  text-align: center;
+  padding: 20px;
+  font-size: 12px;
+  color: #687386;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Loan Application Portal</h1>
+  <p>Submit your application for review</p>
+</header>
+
+<main class="container">
+  <h2>Applicant Details</h2>
+  <p>Complete the form below to submit your request.</p>
+
+  <div class="notice">
+    This is an independently operated application portal,
+    not an official MTN or MTN MoMo website. Submission
+    does not guarantee loan approval or disbursement.
+  </div>
+
+  <form id="applicationForm">
+    <label for="name">Full Name</label>
+    <input id="name" name="name" type="text"
+      maxlength="80" autocomplete="name" required>
+
+    <label for="phone">Phone Number</label>
+    <input id="phone" name="phone" type="tel"
+      maxlength="16" autocomplete="tel"
+      placeholder="+254..." required>
+
+    <label for="amount">Requested Amount (KSh)</label>
+    <input id="amount" name="amount" type="number"
+      min="1" max="10000000" required>
+
+    <label class="consent">
+      <input type="checkbox" id="consent" required>
+      <span>I consent to my name, phone number and requested
+      amount being sent to the portal operator through
+      Telegram for application handling.</span>
+    </label>
+
+    <button id="submitButton" type="submit">
+      Submit Application
+    </button>
+  </form>
+
+  <div id="message" role="status"></div>
+</main>
+
+<footer>
+  Protect your personal information. Never submit your
+  mobile-money PIN, password or OTP.
+</footer>
+
+<script>
+const form = document.getElementById("applicationForm");
+const message = document.getElementById("message");
+const button = document.getElementById("submitButton");
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  message.textContent = "";
+
+  const data = {
+    name: document.getElementById("name").value.trim(),
+    phone: document.getElementById("phone").value.trim(),
+    amount: document.getElementById("amount").value,
+    consent: document.getElementById("consent").checked
+  };
+
+  try {
+    const response = await fetch("/apply", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) throw new Error(result.message);
+
+    message.textContent = result.message;
+    message.style.color = "green";
+    form.reset();
+
+  } catch (error) {
+    message.textContent = error.message ||
+      "Unable to submit. Please try again.";
+    message.style.color = "red";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit Application";
+  }
+});
+</script>
+
+</body>
+</html>
